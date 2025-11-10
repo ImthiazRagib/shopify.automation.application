@@ -5,6 +5,7 @@ import {
   TAGS,
   PRODUCTS_MAIN_IMAGE,
   CATEGORIES,
+  BUSINESS_POLICIES,
 } from "app/api/ApiEndpoints";
 import { ProductsQueryParams, ProductsResponse } from "app/types/products";
 import apiClient from "app/utils/apiClient";
@@ -121,13 +122,7 @@ export interface Category {
 
 export interface CategoriesResponse {
   success: boolean;
-  data: {
-    list: Category[];
-    total: number;
-    page: number;
-    limit: number;
-    hasMore: boolean;
-  };
+  data: Category[];
 }
 
 export const getCategories = async (
@@ -168,39 +163,44 @@ export const setProductMainImage = async (
  * Update product details
  */
 export interface UpdateProductDetailsPayload {
-  productId: string;
+  monitoring: Array<{
+    name: string;
+    active: boolean;
+  }>;
   title: string;
-  brand?: string;
-  categoryId?: string | null;
-  pricingSettingStrategyId?: string | null;
-  details?: {
-    description?: {
+  categoryId: string | null;
+  details: {
+    description: {
       content: string;
-      templateId: string;
     };
-    tags?: string[];
-    specification?: Array<{
+    tags: string[];
+    specification: Array<{
       name: string;
       value: string;
+      required: boolean;
+      _id: string;
     }>;
   };
-  dynamicPolicies?: boolean;
-  businessPolicies?: {
-    shippingMethod?: string | null;
-    returnPolicy?: string | null;
-    paymentPolicy?: string | null;
-    shippingPolicy?: string | null;
+  dynamicPolicies: boolean;
+  businessPolicies: {
+    shippingMethod: string | null;
+    returnPolicy: string | null;
+    paymentPolicy: string | null;
+    shippingPolicy: string | null;
   };
-  images?: Array<{
+  images: Array<{
     _id: string;
     selected: boolean;
   }>;
-  regionCity?: string;
-  monitoring?: string[];
-  variants?: {
-    included?: string[];
-    excluded?: string[];
+  isPublish: boolean;
+  updateType: string;
+  regionCity: string;
+  variants: {
+    included: string[];
+    excluded: string[];
   };
+  pricingSettingStrategyId: string | null;
+  productPublishedId: string;
 }
 
 export interface UpdateProductDetailsResponse {
@@ -221,6 +221,86 @@ export const updateProductDetails = async (
     return response.data;
   } catch (error) {
     console.error("Failed to update product details:", error);
+    throw error;
+  }
+};
+
+/**
+ * Business Policies Types
+ */
+export interface PaymentPolicy {
+  name: string;
+  paymentPolicyId: number;
+  description: string;
+  marketplaceId: string;
+  immediatePay: boolean;
+  _id: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ReturnPolicy {
+  name: string;
+  returnPolicyId: number;
+  marketplaceId: string;
+  returnsAccepted: boolean;
+  returnPeriod: {
+    value: number;
+    unit: string;
+  };
+  returnShippingCostPayer: string;
+  internationalOverride?: {
+    returnsAccepted: boolean;
+    returnPeriod: {
+      value: number;
+      unit: string;
+    };
+    returnShippingCostPayer: string;
+  };
+  _id: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ShippingPolicy {
+  name: string;
+  fulfillmentPolicyId: number;
+  description: string;
+  marketplaceId: string;
+  globalShipping: boolean;
+  pickupDropOff: boolean;
+  localPickup: boolean;
+  freighShipping: boolean;
+  _id: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ShippingMethod {
+  label: string;
+  value: string;
+}
+
+export interface BusinessPoliciesResponse {
+  PAYMENT_POLICIES: PaymentPolicy[];
+  RETURN_POLICIES: ReturnPolicy[];
+  SHIPPING_POLICIES: ShippingPolicy[];
+  SHIPPING_METHODS: ShippingMethod[];
+}
+
+/**
+ * Get business policies (payment, return, shipping)
+ */
+export const getBusinessPolicies = async (
+  storeId: string,
+): Promise<BusinessPoliciesResponse> => {
+  try {
+    const response = await apiClient.get<BusinessPoliciesResponse>(
+      `${BUSINESS_POLICIES}/${storeId}`,
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Failed to fetch business policies:", error);
     throw error;
   }
 };
