@@ -25,8 +25,6 @@ export function ProductTab({ product, formik }: ProductTabProps) {
   // Tags state
   const [availableTags, setAvailableTags] = useState<string[]>([]);
   const [tagsLoading, setTagsLoading] = useState(false);
-  // const [tagsPage, setTagsPage] = useState(1);
-  // const [hasMoreTags, setHasMoreTags] = useState(true);
   const tagsPageRef = useRef(1);
 
   console.log("formik", formik?.values);
@@ -36,15 +34,31 @@ export function ProductTab({ product, formik }: ProductTabProps) {
   const tags = formik ? formik.values.tags : localTags;
   const isControlled = Boolean(formik);
 
-  // Debug: Track when formik tags change
-  useEffect(() => {
-    if (formik) {
-      console.log(
-        "🔄 ProductTab - Formik tags value changed:",
-        formik.values.tags,
-      );
+  // Load tags on component mount
+  const loadTags = useCallback(async (page: number, search: string = "") => {
+    setTagsLoading(true);
+    try {
+      const response = await getTags({ page, limit: 10, search });
+      if (response.data) {
+        const newTags = response.data.list || [];
+        if (page === 1) {
+          setAvailableTags(newTags);
+        } else {
+          setAvailableTags((prev) => [...prev, ...newTags]);
+        }
+        tagsPageRef.current = page;
+      }
+    } catch (error) {
+      console.error("Error loading tags:", error);
+    } finally {
+      setTagsLoading(false);
     }
-  }, [formik?.values.tags]);
+  }, []);
+
+  // Load initial tags
+  useEffect(() => {
+    loadTags(1, "");
+  }, [loadTags]);
 
   const handleTagsSearch = async (search: string): Promise<string[]> => {
     const response = await getTags({ page: 1, limit: 10, search });
@@ -128,7 +142,7 @@ export function ProductTab({ product, formik }: ProductTabProps) {
   useEffect(() => {
     setCategoryLoading(true);
     loadCategories(1, debouncedSearch.trim());
-  }, [debouncedSearch]);
+  }, [debouncedSearch, loadCategories]);
 
   return (
     <BlockStack gap="400">
@@ -392,9 +406,9 @@ export function ProductTab({ product, formik }: ProductTabProps) {
             <GlobalSwitch
               id="stock-monitoring"
               checked={
-                formik?.values.stockMonitoring ||
-                product.stockMonitoring ||
-                false
+                formik
+                  ? formik.values.stockMonitoring
+                  : product.stockMonitoring || false
               }
               label="Stock Monitoring"
               onChange={() =>
@@ -416,9 +430,9 @@ export function ProductTab({ product, formik }: ProductTabProps) {
             <GlobalSwitch
               id="price-monitoring"
               checked={
-                formik?.values.priceMonitoring ||
-                product.priceMonitoring ||
-                false
+                formik
+                  ? formik.values.priceMonitoring
+                  : product.priceMonitoring || false
               }
               label="Price Monitoring"
               onChange={() =>
@@ -439,7 +453,11 @@ export function ProductTab({ product, formik }: ProductTabProps) {
           <InlineStack gap="200" blockAlign="center">
             <GlobalSwitch
               id="auto-order"
-              checked={formik?.values.autoOrder || product.autoOrder || false}
+              checked={
+                formik
+                  ? formik.values.autoOrder
+                  : product.autoOrder || false
+              }
               label="Auto Order"
               onChange={() =>
                 formik &&
@@ -456,7 +474,7 @@ export function ProductTab({ product, formik }: ProductTabProps) {
           <InlineStack gap="200" blockAlign="center">
             <GlobalSwitch
               id="auto-relist"
-              checked={formik?.values.autoRelist || false}
+              checked={formik ? formik.values.autoRelist : false}
               label="Auto Relist"
               onChange={() =>
                 formik &&

@@ -9,14 +9,18 @@ import {
 import { DeleteIcon, EditIcon, PlusCircleIcon } from "@shopify/polaris-icons";
 import { useState } from "react";
 import { FormikProps } from "formik";
-import type { ItemSpecification } from "../../data/draftProducts";
+import type { DraftProduct, ItemSpecification } from "../../data/draftProducts";
 import { ProductDetailsFormValues } from "../../validations/product/schema";
+import { PLATFORM_URL } from "app/utils/constants";
+import { PRODUCTS_QUICK_EDIT } from "app/api/ApiEndpoints";
 
 interface ItemSpecificationsTabProps {
+  product: DraftProduct;
   formik?: FormikProps<ProductDetailsFormValues>;
 }
 
 export function ItemSpecificationsTab({
+  product,
   formik,
 }: ItemSpecificationsTabProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -80,7 +84,17 @@ export function ItemSpecificationsTab({
           <Button icon={PlusCircleIcon} onClick={handleAdd}>
             Add Item Specification
           </Button>
-          <Button icon={EditIcon} variant="plain">
+          <Button
+            icon={EditIcon}
+            variant="plain"
+            onClick={() =>
+              window.open(
+                `${PLATFORM_URL}${PRODUCTS_QUICK_EDIT}?productId=${product.id}&currentTab=item_description`,
+                "_blank",
+                "noopener,noreferrer",
+              )
+            }
+          >
             Edit All Item Specifications
           </Button>
         </InlineStack>

@@ -507,7 +507,10 @@ export function ProductDetail({ product, onBack }: ProductDetailProps) {
                     <ImagesTab product={draftProduct} />
                   )}
                   {activeTab === "item-specifications" && (
-                    <ItemSpecificationsTab formik={formikProps} />
+                    <ItemSpecificationsTab
+                      product={draftProduct}
+                      formik={formikProps}
+                    />
                   )}
                 </div>
               </div>

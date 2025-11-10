@@ -48,7 +48,7 @@ export default function Products() {
     search: "",
     sortBy: "published.createdAt",
     sortOrder: -1 as -1 | 1,
-    expired: true,
+    // expired: true,
   });
 
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");
