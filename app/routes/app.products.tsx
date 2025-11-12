@@ -300,8 +300,13 @@ export default function Products() {
               }));
             }}
             autofocusTarget="none"
+            preventCloseOnChildOverlayClick
           >
-            <div className="p-4 w-64">
+            <div
+              className="p-4 w-64"
+              onClick={(e) => e.stopPropagation()}
+              onMouseDown={(e) => e.stopPropagation()}
+            >
               <BlockStack gap="300">
                 <Text as="h3" variant="headingSm" fontWeight="semibold">
                   Note
