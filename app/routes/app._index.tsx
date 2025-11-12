@@ -50,6 +50,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 
   const responseJson = await response.json();
   const ordersJson = await orders.json();
+  console.log("responseJson", responseJson);
 
   //* STORE SHOP INFO TO QUICKDROPX DB.
   await storeShopInfo(responseJson.data.shop, { ...session, sessionToken });

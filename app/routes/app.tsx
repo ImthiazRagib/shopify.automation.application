@@ -9,19 +9,60 @@ import "@shopify/polaris/build/esm/styles.css";
 import "../index.css";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
-  const { session } = await authenticate.admin(request);
+  const auth = await authenticate.admin(request);
+  const { admin, session, sessionToken } = auth;
+
+  // ✅ GraphQL: get shop details
+  const response = await admin.graphql(`#graphql
+    {
+      shop {
+        id
+        name
+        myshopifyDomain
+        primaryDomain {
+          url
+        }
+        email
+        plan {
+          displayName
+        }
+        currencyCode
+      }
+    }
+  `);
+
+  const responseJson = await response.json();
+
+  //* STORE SHOP INFO TO QUICKDROPX DB.
+  // await storeShopInfo(responseJson.data.shop, { ...session, sessionToken });
 
   return {
     apiKey: process.env.SHOPIFY_API_KEY || "",
-    shop: {
-      myshopifyDomain: session.shop,
-      id: session.id,
-    },
+    scopes: session.scope,
+    shop: responseJson.data.shop,
+    auth,
+    admin: responseJson.data,
+    session: session,
+    sessionToken: sessionToken,
   };
 };
 
 export default function App() {
-  const { apiKey, shop } = useLoaderData<typeof loader>();
+  const { apiKey, shop, session, sessionToken } =
+    useLoaderData<typeof loader>();
+
+  const storeShop = {
+    shopId: shop.id,
+    name: shop.name,
+    myshopifyDomain: shop.myshopifyDomain,
+    primaryDomain: shop.primaryDomain,
+    email: shop.email,
+    accessToken: session.accessToken,
+    plan: shop.plan,
+    currencyCode: shop.currencyCode,
+    session: session,
+    sessionToken: sessionToken,
+  };
 
   return (
     <ShopifyAppProvider apiKey={apiKey} embedded>
@@ -33,7 +74,7 @@ export default function App() {
           <s-link href="/app/drafts">Drafts</s-link>
           <s-link href="/app/shop">Shopify App</s-link>
         </s-app-nav>
-        <Outlet context={{ shop }} />
+        <Outlet context={{ shop: storeShop }} />
       </PolarisProvider>
     </ShopifyAppProvider>
   );

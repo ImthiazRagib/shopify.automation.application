@@ -1,3 +1,5 @@
+import { BACKEND_BASE_URL } from "app/utils/constants";
+
 export const DASHBOARD = "/dashboard";
 
 // Product endpoints
@@ -11,3 +13,6 @@ export const BUSINESS_POLICIES = "/store/business/policies";
 // Utils endpoints
 export const TAGS = "/utils/tags";
 export const CATEGORIES = "/utils/categories";
+
+// verify store
+export const VERIFY_STORE = `${BACKEND_BASE_URL}/platform/shopify/shopify-store/detail`;

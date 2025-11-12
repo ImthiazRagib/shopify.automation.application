@@ -8,3 +8,5 @@ export const PLATFORM_URL =
   env.VITE_ENVIROMENT === "dev"
     ? env.VITE_PLATFORM_URL
     : "https://platform.quickdropx.com";
+
+export const BACKEND_BASE_URL = env.VITE_BACKEND_BASE_URL;
