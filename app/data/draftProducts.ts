@@ -39,5 +39,5 @@ export interface DraftProduct {
   description: string;
   variants: ProductVariant[];
   images: ProductImage[];
-  specifications: ItemSpecification[];
+  itemSpecifications: ItemSpecification[];
 }

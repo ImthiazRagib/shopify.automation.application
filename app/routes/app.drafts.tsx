@@ -136,7 +136,7 @@ export default function DraftsPage() {
 
           {/* Products List */}
           <Card padding="0">
-            {!isLoading && draftProducts.length > 0 ? (
+            {draftProducts.length > 0 ? (
               draftProducts.map((product: any) => (
                 <DraftProductRow
                   key={product._id}

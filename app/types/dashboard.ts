@@ -71,3 +71,11 @@ export interface DashboardData {
 export interface DashboardResponse {
   data: DashboardData;
 }
+
+/**
+ * Query parameters for dashboard API
+ */
+export interface DashboardQueryParams {
+  from?: string;
+  to?: string;
+}

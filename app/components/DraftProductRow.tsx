@@ -36,6 +36,7 @@ import {
   updateProductDetails,
   UpdateProductDetailsPayload,
 } from "app/services/products.api";
+import Image from "./Image";
 
 interface DraftProductRowProps {
   product: any; // API data structure
@@ -87,7 +88,7 @@ export function DraftProductRow({
       url: img.url || img.path || "",
       isMain: img.isMain || false,
     })),
-    specifications: (product?.details?.specification || []).map(
+    itemSpecifications: (product?.details?.specification || []).map(
       (spec: any) => ({
         id: spec._id || spec.id || "",
         key: spec.name || spec.key || "",
@@ -298,15 +299,10 @@ export function DraftProductRow({
 
         {/* Product Image */}
         <div className="w-12 h-12 shrink-0">
-          <img
+          <Image
             src={mappedProduct.image}
-            alt={mappedProduct.title}
-            style={{
-              width: "100%",
-              height: "100%",
-              objectFit: "cover",
-              borderRadius: "8px",
-            }}
+            title={mappedProduct.title}
+            className="w-full h-full object-cover rounded-md"
           />
         </div>
 

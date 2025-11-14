@@ -1,12 +1,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { DASHBOARD, VERIFY_STORE } from "app/api/ApiEndpoints";
-import { DashboardResponse } from "app/types/dashboard";
-import { ProductsQueryParams } from "app/types/products";
+import {
+  DashboardQueryParams,
+  DashboardResponse,
+} from "app/types/dashboard";
 import apiClient from "app/utils/apiClient";
 import axios from "axios";
 
 export const getDashboard = async (
-  params: ProductsQueryParams = {},
+  params: DashboardQueryParams = {},
 ): Promise<DashboardResponse> => {
   try {
     const response = await apiClient.get<DashboardResponse>(DASHBOARD, {
