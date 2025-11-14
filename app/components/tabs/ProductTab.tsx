@@ -1,10 +1,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { BlockStack, Button, InlineStack } from "@shopify/polaris";
+import { BlockStack, InlineStack } from "@shopify/polaris";
 import { CategoryOption } from "app/types/categories";
 import { FormikProps } from "formik";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDebounce } from "use-debounce";
-import { getCategories, getTags } from "../../services/products.api";
+import {
+  getCategories,
+  getTags,
+  optimizeProductTitle,
+} from "../../services/products.api";
 import { ProductDetailsFormValues } from "../../validations/product/schema";
 import CategorySelectBox from "../ui/CategorySelectBox";
 import FormText from "../ui/FormText";
@@ -21,13 +25,12 @@ export function ProductTab({ product, formik }: ProductTabProps) {
   // Local state fallback when formik is not provided
   const [localTitle, setLocalTitle] = useState(product.title);
   const [localTags, setLocalTags] = useState<string[]>(product.tags || []);
+  const [isOptimizing, setIsOptimizing] = useState(false);
 
   // Tags state
   const [availableTags, setAvailableTags] = useState<string[]>([]);
   const [tagsLoading, setTagsLoading] = useState(false);
   const tagsPageRef = useRef(1);
-
-  console.log("formik", formik?.values);
 
   // Use formik values if available, otherwise use local state
   const title = formik ? formik.values.title : localTitle;
@@ -63,6 +66,34 @@ export function ProductTab({ product, formik }: ProductTabProps) {
   const handleTagsSearch = async (search: string): Promise<string[]> => {
     const response = await getTags({ page: 1, limit: 10, search });
     return response.success && response.data ? response.data.list || [] : [];
+  };
+
+  // Handle AI optimization
+  const handleOptimizeWithAI = async () => {
+    const currentTitle = title || "";
+    if (!currentTitle.trim()) {
+      // showToast("Please enter a title first", true);
+      return;
+    }
+
+    setIsOptimizing(true);
+    try {
+      const response = await optimizeProductTitle(currentTitle);
+
+      if (response.data?.title) {
+        const optimizedTitle = response.data.title;
+        if (formik) {
+          formik.setFieldValue("title", optimizedTitle);
+        } else {
+          setLocalTitle(optimizedTitle);
+        }
+      }
+    } catch (error) {
+      console.error("Error optimizing title:", error);
+      // showToast("Failed to optimize title. Please try again.", true);
+    } finally {
+      setIsOptimizing(false);
+    }
   };
 
   const shippingOptions = [
@@ -147,55 +178,60 @@ export function ProductTab({ product, formik }: ProductTabProps) {
   return (
     <BlockStack gap="400">
       {/* Title Section */}
-      <div className="flex flex-col gap-2 w-full pt-1">
-        <div className="flex items-end lg:items-center flex-col justify-center lg:flex-row gap-2">
-          <div className="flex flex-col gap-2 w-full">
-            <span className="block text-sm font-medium text-grayish">
-              <FormText
-                className="text-sm font-medium"
-                text={`Title (${title?.length || 0}/80)`}
-                infoText="A selling channel, such as eBay, might restrict the number of characters in a title. Some keywords may prevent the listing from uploading."
-              />
-            </span>
-            <input
-              type="text"
-              name="title"
-              value={title || ""}
-              onChange={(e) => {
-                if (formik) {
-                  formik.handleChange(e);
-                } else {
-                  setLocalTitle(e.target.value);
-                }
-              }}
-              onBlur={formik?.handleBlur}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-[#F79A20]"
-              maxLength={80}
-              placeholder="Pro Wireless Gaming Mouse: 10 Customizable Controls..."
-              readOnly={!isControlled}
+
+      <div className="flex gap-4 items-end">
+        <div className="flex-1 flex flex-col gap-2">
+          <span className="block text-sm font-medium text-grayish">
+            <FormText
+              className="text-sm font-medium"
+              text={`Title (${title?.length || 0}/80)`}
+              infoText="A selling channel, such as eBay, might restrict the number of characters in a title. Some keywords may prevent the listing from uploading."
             />
-            {formik?.touched.title && formik?.errors.title && (
-              <span className="text-xs text-red-600">
-                {formik.errors.title}
-              </span>
-            )}
-          </div>
-          <div className="flex items-center gap-2 mt-0 lg:mt-7 w-full lg:w-auto justify-end lg:justify-start">
-            <Button
-              size="slim"
-              onClick={() => {
-                if (formik) {
-                  formik.setFieldValue("title", product.originalTitle);
-                } else {
-                  setLocalTitle(product.originalTitle);
-                }
-              }}
-              tone="success"
-            >
-              Original Title
-            </Button>
-            <Button size="slim">✨ Optimize With AI</Button>
-          </div>
+          </span>
+          <input
+            type="text"
+            name="title"
+            value={title || ""}
+            onChange={(e) => {
+              if (formik) {
+                formik.handleChange(e);
+              } else {
+                setLocalTitle(e.target.value);
+              }
+            }}
+            onBlur={formik?.handleBlur}
+            className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-[#F79A20]"
+            maxLength={80}
+            placeholder="Pro Wireless Gaming Mouse: 10 Customizable Controls..."
+            readOnly={!isControlled}
+          />
+          {formik?.touched.title && formik?.errors.title && (
+            <span className="text-xs text-red-600">{formik.errors.title}</span>
+          )}
+        </div>
+        <div className="flex items-center gap-2 flex-shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              if (formik) {
+                formik.setFieldValue("title", product.originalTitle);
+              } else {
+                setLocalTitle(product.originalTitle);
+              }
+            }}
+            className="px-4 py-2 text-sm font-medium text-[#F79A20] border border-[#F79A20] rounded-lg hover:bg-[#F79A20] hover:text-white transition-colors duration-200 cursor-pointer"
+          >
+            Original Title
+          </button>
+          <button
+            type="button"
+            onClick={handleOptimizeWithAI}
+            disabled={isOptimizing}
+            className="px-4 py-2 text-sm font-medium text-white bg-[#8B5CF6] border border-[#8B5CF6] rounded-lg hover:bg-[#7C3AED] transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 cursor-pointer"
+          >
+            <span>✨</span>
+            <span>{isOptimizing ? "Optimizing..." : "Optimize With AI"}</span>
+          </button>
         </div>
       </div>
 
@@ -454,9 +490,7 @@ export function ProductTab({ product, formik }: ProductTabProps) {
             <GlobalSwitch
               id="auto-order"
               checked={
-                formik
-                  ? formik.values.autoOrder
-                  : product.autoOrder || false
+                formik ? formik.values.autoOrder : product.autoOrder || false
               }
               label="Auto Order"
               onChange={() =>

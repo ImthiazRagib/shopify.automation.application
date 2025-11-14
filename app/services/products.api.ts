@@ -6,6 +6,8 @@ import {
   PRODUCTS_MAIN_IMAGE,
   CATEGORIES,
   BUSINESS_POLICIES,
+  UPDATE_PRODUCT_DETAILS,
+  PRODUCT_OPTIMIZATION,
 } from "app/api/ApiEndpoints";
 import { ProductsQueryParams, ProductsResponse } from "app/types/products";
 import apiClient from "app/utils/apiClient";
@@ -215,7 +217,7 @@ export const updateProductDetails = async (
 ): Promise<UpdateProductDetailsResponse> => {
   try {
     const response = await apiClient.put(
-      `/product/draft/${productId}`,
+      `${UPDATE_PRODUCT_DETAILS}/${productId}`,
       payload,
     );
     return response.data;
@@ -301,6 +303,32 @@ export const getBusinessPolicies = async (
     return response.data;
   } catch (error) {
     console.error("Failed to fetch business policies:", error);
+    throw error;
+  }
+};
+
+/**
+ * Optimize product title using AI
+ */
+export interface OptimizeProductTitleResponse {
+  status: boolean;
+  data?: {
+    title: string;
+  };
+  message?: string;
+}
+
+export const optimizeProductTitle = async (
+  title: string,
+): Promise<OptimizeProductTitleResponse> => {
+  try {
+    const encodedTitle = encodeURIComponent(title);
+    const response = await apiClient.get<OptimizeProductTitleResponse>(
+      `${PRODUCT_OPTIMIZATION}/${encodedTitle}`,
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Failed to optimize product title:", error);
     throw error;
   }
 };
