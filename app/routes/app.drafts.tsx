@@ -12,9 +12,9 @@ import {
   Text,
   Spinner,
   Banner,
-  EmptyState,
+  Icon,
 } from "@shopify/polaris";
-import { PlusCircleIcon } from "@shopify/polaris-icons";
+import { PlusCircleIcon, PackageIcon } from "@shopify/polaris-icons";
 import { boundary } from "@shopify/shopify-app-react-router/server";
 import { DraftProductRow } from "../components/DraftProductRow";
 import { ProtectedRoute } from "app/components/auth/ProtectedRoute";
@@ -134,31 +134,33 @@ export default function DraftsPage() {
             </Card>
           )}
 
-          {/* Empty State */}
-          {!isLoading && draftProducts.length === 0 && !error && (
-            <Card>
-              <EmptyState
-                heading="No draft products"
-                image="https://cdn.shopify.com/s/files/1/0262/4071/2726/files/emptystate-files.png"
-              >
-                <p>There are no draft products available at the moment.</p>
-              </EmptyState>
-            </Card>
-          )}
-
           {/* Products List */}
-          {!isLoading && draftProducts.length > 0 && (
-            <Card padding="0">
-              {draftProducts.map((product: any) => (
+          <Card padding="0">
+            {draftProducts.length > 0 ? (
+              draftProducts.map((product: any) => (
                 <DraftProductRow
                   key={product._id}
                   product={product}
                   selected={selectedProducts.includes(product._id)}
                   onSelect={handleSelectProduct}
                 />
-              ))}
-            </Card>
-          )}
+              ))
+            ) : (
+              <div className="flex flex-col items-center justify-center py-16 px-4">
+                <div className="mb-4 flex items-center justify-center w-16 h-16 rounded-full bg-gray-100">
+                  <Icon source={PackageIcon} tone="subdued" />
+                </div>
+                <BlockStack gap="200" inlineAlign="center">
+                  <Text as="h2" variant="headingMd" fontWeight="semibold">
+                    No draft products found
+                  </Text>
+                  <Text as="p" variant="bodySm" tone="subdued">
+                    There are no draft products available at the moment
+                  </Text>
+                </BlockStack>
+              </div>
+            )}
+          </Card>
 
           {/* Pagination */}
           {!isLoading && draftProducts.length > 0 && (

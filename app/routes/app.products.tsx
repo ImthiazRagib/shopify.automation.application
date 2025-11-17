@@ -4,6 +4,7 @@ import {
   Banner,
   BlockStack,
   Button,
+  Card,
   DataTable,
   Icon,
   InlineStack,
@@ -20,6 +21,7 @@ import {
   EditIcon,
   MenuVerticalIcon,
   SearchIcon,
+  PackageIcon,
 } from "@shopify/polaris-icons";
 import { boundary } from "@shopify/shopify-app-react-router/server";
 import { ProtectedRoute } from "app/components/auth";
@@ -46,7 +48,7 @@ export default function Products() {
     search: "",
     sortBy: "published.createdAt",
     sortOrder: -1 as -1 | 1,
-    expired: true,
+    // expired: true,
   });
 
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");
@@ -298,8 +300,13 @@ export default function Products() {
               }));
             }}
             autofocusTarget="none"
+            preventCloseOnChildOverlayClick
           >
-            <div className="p-4 w-64">
+            <div
+              className="p-4 w-64"
+              onClick={(e) => e.stopPropagation()}
+              onMouseDown={(e) => e.stopPropagation()}
+            >
               <BlockStack gap="300">
                 <Text as="h3" variant="headingSm" fontWeight="semibold">
                   Note
@@ -550,55 +557,75 @@ export default function Products() {
           {/* Table */}
 
           {!isLoading ? (
-            <DataTable
-              columnContentTypes={[
-                "text", // Name
-                "text", // Uploaded
-                "text", // Uploaded
-                "numeric", // Available
-                "numeric", // On Hold
-                "numeric", // Out of Stock
-                "numeric", // Total Variations
-                "text", // Price
-                "text", // Profit
-                "text", // Item ID
-                "numeric", // Sold
-                "numeric", // Days Without Sale
-                "text", // ASIN
-                "text", // Tags
-              ]}
-              headings={[
-                "Name",
-                "Uploaded",
-                "Actions",
-                "Available",
-                "On Hold",
-                "Out of Stock",
-                "Total Variations",
-                "Price",
-                "Profit",
-                "Item ID",
-                "Sold",
-                "Days Without Sale",
-                "ASIN",
-                "Tags",
-              ]}
-              rows={rows}
-              hoverable
-              fixedFirstColumns={3}
-              pagination={{
-                hasNext:
-                  products?.data?.totalPages > filters.page ? true : false,
-                onNext: () => {
-                  handlePageChange("next");
-                },
-                onPrevious: () => {
-                  handlePageChange("previous");
-                },
-              }}
-            />
+            rows.length > 0 ? (
+              <DataTable
+                columnContentTypes={[
+                  "text", // Name
+                  "text", // Uploaded
+                  "text", // Uploaded
+                  "numeric", // Available
+                  "numeric", // On Hold
+                  "numeric", // Out of Stock
+                  "numeric", // Total Variations
+                  "text", // Price
+                  "text", // Profit
+                  "text", // Item ID
+                  "numeric", // Sold
+                  "numeric", // Days Without Sale
+                  "text", // ASIN
+                  "text", // Tags
+                ]}
+                headings={[
+                  "Name",
+                  "Uploaded",
+                  "Actions",
+                  "Available",
+                  "On Hold",
+                  "Out of Stock",
+                  "Total Variations",
+                  "Price",
+                  "Profit",
+                  "Item ID",
+                  "Sold",
+                  "Days Without Sale",
+                  "ASIN",
+                  "Tags",
+                ]}
+                rows={rows}
+                hoverable
+                fixedFirstColumns={3}
+                pagination={{
+                  hasNext:
+                    products?.data?.totalPages > filters.page ? true : false,
+                  onNext: () => {
+                    handlePageChange("next");
+                  },
+                  onPrevious: () => {
+                    handlePageChange("previous");
+                  },
+                }}
+              />
+            ) : (
+              <Card>
+                <div className="flex flex-col items-center justify-center py-16 px-4">
+                  <div className="mb-4 flex items-center justify-center w-16 h-16 rounded-full bg-gray-100">
+                    <Icon source={PackageIcon} tone="subdued" />
+                  </div>
+                  <BlockStack gap="200" inlineAlign="center">
+                    <Text as="h2" variant="headingMd" fontWeight="semibold">
+                      No products found
+                    </Text>
+                    <Text as="p" variant="bodySm" tone="subdued">
+                      {filters.search
+                        ? `No products match your search "${filters.search}"`
+                        : "Get started by adding your first product"}
+                    </Text>
+                  </BlockStack>
+                </div>
+              </Card>
+            )
           ) : (
-            <div className="flex w-full justify-center items-center">
+            <div className="flex w-full justify-center items-center py-16">
               <Spinner size="large" />
             </div>
           )}

@@ -50,6 +50,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 
   const responseJson = await response.json();
   const ordersJson = await orders.json();
+  console.log("responseJson", responseJson);
 
   //* STORE SHOP INFO TO QUICKDROPX DB.
   await storeShopInfo(responseJson.data.shop, { ...session, sessionToken });
@@ -67,25 +68,74 @@ export default function Index() {
   const { shop } = useLoaderData<typeof loader>();
   const [dashboardData, setDashboardData] = useState<any>(null);
   const [transformedData, setTransformedData] = useState<any>(null);
+  const [dateRange, setDateRange] = useState<{
+    from: string | null;
+    to: string | null;
+  }>({
+    from: null,
+    to: null,
+  });
+  const [dateRangeLabel, setDateRangeLabel] = useState("Select date range");
 
-  const loadDashboard = useCallback(async () => {
-    try {
-      const response = await getDashboard({});
-      setDashboardData(response.data);
+  const loadDashboard = useCallback(
+    async (from?: string | null, to?: string | null) => {
+      try {
+        const params: { from?: string; to?: string } = {};
+        const fromParam = from !== undefined ? from : dateRange.from;
+        const toParam = to !== undefined ? to : dateRange.to;
 
-      // Transform the data for components
-      const transformed = transformDashboardData(response.data, "€");
-      setTransformedData(transformed);
-    } catch (err: unknown) {
-      console.error("Failed to fetch dashboard:", err);
-      setDashboardData(null);
-      setTransformedData(null);
-    }
-  }, []);
+        if (fromParam) params.from = fromParam;
+        if (toParam) params.to = toParam;
+
+        const response = await getDashboard(params);
+        setDashboardData(response.data);
+
+        // Transform the data for components
+        const transformed = transformDashboardData(response.data, "€");
+        setTransformedData(transformed);
+      } catch (err: unknown) {
+        console.error("Failed to fetch dashboard:", err);
+        setDashboardData(null);
+        setTransformedData(null);
+      }
+    },
+    [dateRange.from, dateRange.to],
+  );
 
   useEffect(() => {
     loadDashboard();
   }, [loadDashboard]);
+
+  const handleDateRangeChange = (from: string, to: string) => {
+    setDateRange({ from, to });
+
+    // Format label for display
+    const fromDate = new Date(from);
+    const toDate = new Date(to);
+    const start = fromDate.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+    const end = toDate.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+    const label = `${start} - ${end}`;
+    setDateRangeLabel(label);
+
+    // Reload dashboard with new date range
+    loadDashboard(from, to);
+  };
+
+  const handleClearDateRange = () => {
+    setDateRange({ from: null, to: null });
+    setDateRangeLabel("Select date range");
+
+    // Reload dashboard without filters
+    loadDashboard(null, null);
+  };
 
   // Show dashboard if token EXISTS
   return (
@@ -96,6 +146,10 @@ export default function Index() {
           statsData={transformedData?.stats || []}
           topSellingTags={transformedData?.topSellingTags || []}
           topSellingProducts={transformedData?.topSellingProducts || []}
+          onDateRangeChange={handleDateRangeChange}
+          onClearDateRange={handleClearDateRange}
+          dateRangeLabel={dateRangeLabel}
+          hasDateFilter={dateRange.from !== null && dateRange.to !== null}
           analyticsData={
             dashboardData
               ? {

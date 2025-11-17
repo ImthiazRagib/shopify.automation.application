@@ -44,6 +44,7 @@ apiClient.interceptors.response.use(
     if (process.env.NODE_ENV === "dev") {
       console.log("✅ API Response:", response.status, response.config.url);
     }
+
     return response; // Return full response (not just data)
   },
   (error: AxiosError) => {

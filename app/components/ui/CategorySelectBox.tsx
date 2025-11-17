@@ -1,14 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import Select, { components, MenuListProps, SingleValue, ActionMeta } from "react-select";
-import FormText from "./FormText";
-import { getCategories, Category } from "../../services/products.api";
+import { useMemo } from "react";
+import GlobalReactAsyncSelect from "./GlobalReactAsyncSelect";
+import { CategoryOption } from "app/types/categories";
 
-export interface CategoryOption {
-  label: string;
-  value: string;
-}
-
-interface CategorySelectBoxProps {
+interface Props {
   label?: string;
   placeholder?: string;
   value: CategoryOption | null;
@@ -16,19 +10,15 @@ interface CategorySelectBoxProps {
   showTooltip?: boolean;
   disabled?: boolean;
   tooltip?: string;
-  region?: string;
+  categories: CategoryOption[];
+  isLoading: boolean;
+  loadCategories: (pageNum: number, search: string) => Promise<void>;
+  setSearchQuery: (search: string) => void;
+  searchQuery: string;
+  pageRef: React.MutableRefObject<number>;
 }
 
-const MenuList = (props: MenuListProps<CategoryOption>) => {
-  const { children } = props;
-  return (
-    <components.MenuList {...props}>
-      {children}
-    </components.MenuList>
-  );
-};
-
-export function CategorySelectBox({
+export default function CategorySelectBox({
   label,
   placeholder = "Select a category",
   value,
@@ -36,110 +26,45 @@ export function CategorySelectBox({
   showTooltip = false,
   disabled = false,
   tooltip,
-  region = "IT",
-}: CategorySelectBoxProps) {
-  const [options, setOptions] = useState<CategoryOption[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(true);
-  const [searchQuery, setSearchQuery] = useState("");
-  const observerTarget = useRef<HTMLDivElement>(null);
-
-  const loadCategories = useCallback(
-    async (pageNum: number, search: string = "") => {
-      setIsLoading(true);
-      try {
-        const response = await getCategories({
-          page: pageNum,
-          limit: 10,
-          region,
-          search,
-        });
-
-        console.log("Categories response:", response);
-
-        if (response.success && response.data) {
-          const newOptions = response.data.list.map((cat: Category) => ({
-            label: cat.categoryName,
-            value: cat._id,
-          }));
-
-          console.log("Mapped categories:", newOptions);
-
-          if (pageNum === 1) {
-            setOptions(newOptions);
-          } else {
-            setOptions((prev) => [...prev, ...newOptions]);
-          }
-
-          setHasMore(response.data.hasMore);
-          setPage(pageNum);
-        }
-      } catch (error) {
-        console.error("Error loading categories:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    },
-    [region]
+  categories,
+  isLoading,
+  loadCategories,
+  setSearchQuery,
+  searchQuery,
+  pageRef,
+}: Props) {
+  const options = useMemo(
+    () => [
+      ...categories,
+      ...(isLoading
+        ? [{ label: "Loading more categories...", value: "", isDisabled: true }]
+        : []),
+    ],
+    [categories, isLoading],
   );
 
-  // Load initial categories
-  useEffect(() => {
-    loadCategories(1, "");
-  }, [loadCategories]);
-
-  const handleInputChange = (newValue: string) => {
-    setSearchQuery(newValue);
-    if (newValue) {
-      loadCategories(1, newValue);
-    } else {
-      loadCategories(1, "");
-    }
-  };
-
-  const handleMenuScrollToBottom = () => {
-    console.log("Scroll to bottom - hasMore:", hasMore, "isLoading:", isLoading, "page:", page);
-    if (hasMore && !isLoading) {
-      loadCategories(page + 1, searchQuery);
+  const handleScrollToBottom = () => {
+    if (!isLoading) {
+      const nextPage = pageRef.current + 1;
+      loadCategories(nextPage, searchQuery);
     }
   };
 
   return (
-    <div className="w-full">
-      {/* Label */}
-      {label && (
-        <label className="flex items-center gap-1 mb-2 text-sm font-medium text-grayish">
-          {showTooltip && tooltip ? (
-            <FormText
-              className="text-sm font-medium"
-              text={label}
-              infoText={tooltip}
-            />
-          ) : (
-            label
-          )}
-        </label>
-      )}
-
-      {/* Select Field */}
-      <Select<CategoryOption>
-        className="basic-single"
-        classNamePrefix="select"
-        isDisabled={disabled}
-        isLoading={isLoading}
-        placeholder={placeholder}
-        name="category"
-        options={options}
-        value={value}
-        onChange={(newValue: SingleValue<CategoryOption>) => onChange(newValue)}
-        onInputChange={handleInputChange}
-        onMenuScrollToBottom={handleMenuScrollToBottom}
-        components={{ MenuList }}
-        isClearable
-        isSearchable
-        filterOption={null} // Disable built-in filtering since we're using API
-      />
-    </div>
+    <GlobalReactAsyncSelect
+      label={showTooltip ? label : undefined}
+      tooltip={showTooltip ? tooltip : undefined}
+      placeholder={placeholder}
+      value={value}
+      options={options}
+      onChange={onChange}
+      onSearchHandler={setSearchQuery}
+      inputValue={searchQuery}
+      disabled={disabled}
+      width="100%"
+      handleMenuScrollToBottom={handleScrollToBottom}
+      optionMenuHeight={220}
+      isLoading={isLoading}
+    />
   );
 }

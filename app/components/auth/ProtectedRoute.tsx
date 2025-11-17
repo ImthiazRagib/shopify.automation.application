@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import { ReactNode, useState, useEffect } from "react";
 import { Page, Spinner } from "@shopify/polaris";
 import {
@@ -8,6 +9,7 @@ import { LoginModal } from "./LoginModal";
 import { PLATFORM_URL } from "app/utils/constants";
 import { getShopifyRedirectUrl } from "app/utils/getShopifyRedirectUrl";
 import { useSearchParams, useOutletContext } from "react-router";
+import { storeVerification } from "app/services/dashboard.api";
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -24,16 +26,14 @@ interface OutletContext {
   };
 }
 
-export function ProtectedRoute({
-  children,
-  shop: shopProp,
-}: ProtectedRouteProps) {
+export function ProtectedRoute({ children, shop: any }: ProtectedRouteProps) {
   const outletContext = useOutletContext<OutletContext>();
-  const shop = shopProp || outletContext?.shop;
+  const { shop } = outletContext;
 
   const [searchParams, setSearchParams] = useSearchParams();
   const [hasToken, setHasToken] = useState<boolean>(false);
   const [isChecking, setIsChecking] = useState<boolean>(true);
+  const [isVerified, setIsVerified] = useState<boolean>(false);
 
   if (!shop) {
     throw new Error(
@@ -47,11 +47,26 @@ export function ProtectedRoute({
     setIsChecking(false);
   };
 
+  const verifyStore = async (token: string) => {
+    try {
+      const response = await storeVerification(token, shop);
+      if (response.ok) {
+        const data = await response.json();
+        setIsVerified(data.status);
+        return data.status;
+      }
+      return false;
+    } catch (error) {
+      console.error("Error verifying store:", error);
+      return false;
+    }
+  };
+
   useEffect(() => {
     // Check for access token in query params
     const accessTokenFromQuery = searchParams.get("access_token");
-
     if (accessTokenFromQuery) {
+      verifyStore(accessTokenFromQuery);
       // Store token in cookies
       setAccessTokenCookie(accessTokenFromQuery);
       setHasToken(true);
@@ -93,15 +108,16 @@ export function ProtectedRoute({
     );
   }
 
-  // Show login modal if no token
+  // Show login modal if no token or not verified
+  // if (!hasToken || !isVerified) {
   if (!hasToken) {
     return (
       <>
         <LoginModal isOpen={true} onLoginClick={handleLoginClick} />
         {/* Render children but with a blur/disabled overlay */}
-        <div style={{ filter: "blur(4px)", pointerEvents: "none" }}>
+        {/* <div style={{ filter: "blur(4px)", pointerEvents: "none" }}>
           {children}
-        </div>
+        </div> */}
       </>
     );
   }
