@@ -5,6 +5,7 @@ import {
   DashboardResponse,
 } from "app/types/dashboard";
 import apiClient from "app/utils/apiClient";
+import { handleApiSuccess } from "app/utils/toast";
 import axios from "axios";
 
 export const getDashboard = async (
@@ -36,6 +37,9 @@ export const storeVerification = async (
         },
       },
     );
+
+    // Show success toast
+    handleApiSuccess(response.data, "Store verified successfully!");
 
     return response.data;
   } catch (error) {
