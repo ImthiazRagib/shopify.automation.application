@@ -11,6 +11,7 @@ import {
 } from "app/api/ApiEndpoints";
 import { ProductsQueryParams, ProductsResponse } from "app/types/products";
 import apiClient from "app/utils/apiClient";
+import { handleApiSuccess, showSuccess } from "app/utils/toast";
 
 export const getProducts = async (
   params: ProductsQueryParams = {},
@@ -41,6 +42,7 @@ export const updateProductNote = async (
     const response = await apiClient.put(`${PRODUCTS_NOTES}/${productId}`, {
       note,
     });
+    handleApiSuccess(response.data, "Product note updated successfully!");
     return response.data;
   } catch (error) {
     console.error("Failed to update product note:", error);
@@ -154,6 +156,7 @@ export const setProductMainImage = async (
 ): Promise<{ success: boolean; message?: string }> => {
   try {
     const response = await apiClient.put(`${PRODUCTS_MAIN_IMAGE}/${imageId}`);
+    handleApiSuccess(response.data, "Main image set successfully!");
     return response.data;
   } catch (error) {
     console.error("Failed to set main image:", error);
@@ -220,6 +223,7 @@ export const updateProductDetails = async (
       `${UPDATE_PRODUCT_DETAILS}/${productId}`,
       payload,
     );
+    handleApiSuccess(response.data, "Product details updated successfully!");
     return response.data;
   } catch (error) {
     console.error("Failed to update product details:", error);
@@ -326,6 +330,11 @@ export const optimizeProductTitle = async (
     const response = await apiClient.get<OptimizeProductTitleResponse>(
       `${PRODUCT_OPTIMIZATION}/${encodedTitle}`,
     );
+
+    if (response.data.status) {
+      showSuccess("Product title optimized successfully!");
+    }
+
     return response.data;
   } catch (error) {
     console.error("Failed to optimize product title:", error);

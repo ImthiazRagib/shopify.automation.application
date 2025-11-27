@@ -1,6 +1,7 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
 import UniversalCookie from "universal-cookie";
 import { ENDPOINT_URL } from "./constants";
+import { handleApiError } from "./toast";
 
 const cookie = new UniversalCookie();
 
@@ -56,24 +57,11 @@ apiClient.interceptors.response.use(
       cookie.remove("access_token", { path: "/" });
     }
 
-    // Handle 403 Forbidden
-    if (error.response?.status === 403) {
-      console.error("Access forbidden:", error.response.data);
-    }
-
-    // Handle 404 Not Found
-    if (error.response?.status === 404) {
-      console.error("Resource not found:", error.config?.url);
-    }
-
-    // Handle 500 Server Error
-    if (error.response?.status === 500) {
-      console.error("Server error:", error.response.data);
-    }
-
-    // Handle network errors
-    if (!error.response) {
-      console.error("Network error - API may be unreachable");
+    // Show toast notification for the error
+    // Only show toast if the error doesn't have a custom skipToast flag
+    const skipToast = (error.config as any)?.skipToast;
+    if (!skipToast) {
+      handleApiError(error);
     }
 
     return Promise.reject(error);

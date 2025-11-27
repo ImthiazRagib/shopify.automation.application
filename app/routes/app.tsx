@@ -5,6 +5,7 @@ import { AppProvider as ShopifyAppProvider } from "@shopify/shopify-app-react-ro
 import { AppProvider as PolarisProvider } from "@shopify/polaris";
 import enTranslations from "@shopify/polaris/locales/en.json";
 import { authenticate } from "../shopify.server";
+import { Toaster } from "react-hot-toast";
 import "@shopify/polaris/build/esm/styles.css";
 import "../index.css";
 
@@ -67,6 +68,34 @@ export default function App() {
   return (
     <ShopifyAppProvider apiKey={apiKey} embedded>
       <PolarisProvider i18n={enTranslations}>
+        <Toaster
+          position="top-center"
+          reverseOrder={false}
+          toastOptions={{
+            duration: 4000,
+            style: {
+              background: "#363636",
+              color: "#fff",
+              fontSize: "14px",
+              borderRadius: "8px",
+              padding: "12px 16px",
+            },
+            success: {
+              duration: 3000,
+              iconTheme: {
+                primary: "#10b981",
+                secondary: "#fff",
+              },
+            },
+            error: {
+              duration: 4000,
+              iconTheme: {
+                primary: "#ef4444",
+                secondary: "#fff",
+              },
+            },
+          }}
+        />
         <s-app-nav>
           <s-link href="/app">Dashboard</s-link>
           <s-link href="/app/marketplace">Marketplace</s-link>
