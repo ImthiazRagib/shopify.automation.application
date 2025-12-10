@@ -22,8 +22,9 @@ apiClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
     // Get token from cookie
     const token = cookie.get("access_token");
-
+console.log("token",token)
     if (token) {
+
       config.headers.Authorization = `Bearer ${token}`;
     }
 
