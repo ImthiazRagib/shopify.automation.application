@@ -92,7 +92,7 @@ export default function DraftsPage() {
       <Page title="Drafts" fullWidth>
         <BlockStack gap="400">
           {/* Filter Section */}
-          <Card>
+          {/* <Card>
             <InlineStack align="space-between" blockAlign="center">
               <InlineStack gap="300" blockAlign="center">
                 <Badge tone="info">Drafts</Badge>
@@ -104,7 +104,7 @@ export default function DraftsPage() {
                 Add filter
               </Button>
             </InlineStack>
-          </Card>
+          </Card> */}
 
           {/* Error Message */}
           {error && (

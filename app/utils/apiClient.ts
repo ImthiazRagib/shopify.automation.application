@@ -5,8 +5,7 @@ import { handleApiError } from "./toast";
 
 const cookie = new UniversalCookie();
 
-// Get base URL from environment
-const baseURL = ENDPOINT_URL || "https://api.quickdropx.com/platform";
+const baseURL = ENDPOINT_URL;
 
 // Create an axios instance
 const apiClient = axios.create({
@@ -59,7 +58,7 @@ apiClient.interceptors.response.use(
 
     // Show toast notification for the error
     // Only show toast if the error doesn't have a custom skipToast flag
-    const skipToast = (error.config as any)?.skipToast;
+    const skipToast = (error.config as unknown)?.skipToast;
     if (!skipToast) {
       handleApiError(error);
     }

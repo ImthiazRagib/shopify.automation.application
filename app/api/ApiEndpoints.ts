@@ -18,4 +18,4 @@ export const TAGS = "/utils/tags";
 export const CATEGORIES = "/utils/categories";
 
 // verify store
-export const VERIFY_STORE = `${BACKEND_BASE_URL}/platform/shopify/shopify-store/detail`;
+export const VERIFY_STORE = `/shopify/shopify-store/detail`;
