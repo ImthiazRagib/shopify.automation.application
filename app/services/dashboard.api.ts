@@ -1,12 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { DASHBOARD, VERIFY_STORE } from "app/api/ApiEndpoints";
-import {
-  DashboardQueryParams,
-  DashboardResponse,
-} from "app/types/dashboard";
+import { DashboardQueryParams, DashboardResponse } from "app/types/dashboard";
 import apiClient from "app/utils/apiClient";
 import { handleApiSuccess } from "app/utils/toast";
-import axios from "axios";
 
 export const getDashboard = async (
   params: DashboardQueryParams = {},
@@ -27,18 +23,7 @@ export const storeVerification = async (
   body: any,
 ): Promise<any> => {
   try {
-    const response = await axios.put<any>(
-      VERIFY_STORE,
-      body, // body goes as the second argument
-      {
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-      },
-    );
-
-    // Show success toast
+    const response = await apiClient.put<any>(VERIFY_STORE, body);
     handleApiSuccess(response.data, "Store verified successfully!");
 
     return response.data;

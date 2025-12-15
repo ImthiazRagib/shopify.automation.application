@@ -22,7 +22,8 @@ export function getShopifyRedirectUrl(
 
   // Get app handle from environment or use default
   // This should match your app's handle in Partners dashboard
-  const appHandle = SHOPIFY_APP || "quickdropx-frontend";
+  // const appHandle = SHOPIFY_APP || "quickdropx-frontend";
+  const appHandle = SHOPIFY_APP;
 
   // Construct clean Shopify admin URL
   const redirectUrl = `https://admin.shopify.com/store/${shopName}/apps/${appHandle}/${appPath}`;
