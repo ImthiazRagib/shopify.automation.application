@@ -23,7 +23,7 @@ export const storeVerification = async (
   body: any,
 ): Promise<any> => {
   try {
-    const response = await apiClient.put<any>(VERIFY_STORE, body);
+    const response = await apiClient.post<any>(VERIFY_STORE, body);
     handleApiSuccess(response.data, "Store verified successfully!");
 
     return response.data;
