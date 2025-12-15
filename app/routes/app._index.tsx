@@ -12,7 +12,7 @@ import { transformDashboardData } from "app/utils/helper";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const auth = await authenticate.admin(request);
-  const { admin } = auth;
+  const { admin, session } = auth;
 
   // ✅ GraphQL: get shop details
   const response = await admin.graphql(`#graphql
@@ -36,11 +36,13 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 
   return {
     shop: responseJson.data.shop,
+    accessToken: session.accessToken,
   };
 };
 
 export default function Index() {
-  const { shop } = useLoaderData<typeof loader>();
+  const { shop, accessToken } = useLoaderData<typeof loader>();
+  console.log("🚀 ~ Index ~ accessToken:", accessToken)
   const [dashboardData, setDashboardData] = useState<any>(null);
   const [transformedData, setTransformedData] = useState<any>(null);
   const [dateRange, setDateRange] = useState<{
