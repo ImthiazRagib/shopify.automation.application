@@ -33,16 +33,9 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   `);
 
   const responseJson = await response.json();
-
-  //* STORE SHOP INFO TO QUICKDROPX DB.
-  // await storeShopInfo(responseJson.data.shop, { ...session, sessionToken });
-
   return {
     apiKey: process.env.SHOPIFY_API_KEY || "",
-    scopes: session.scope,
     shop: responseJson.data.shop,
-    auth,
-    admin: responseJson.data,
     session: session,
     sessionToken: sessionToken,
   };
@@ -101,7 +94,6 @@ export default function App() {
           <s-link href="/app/marketplace">Marketplace</s-link>
           <s-link href="/app/products">Products</s-link>
           <s-link href="/app/drafts">Drafts</s-link>
-          <s-link href="/app/shop">Shopify App</s-link>
         </s-app-nav>
         <Outlet context={{ shop: storeShop }} />
       </PolarisProvider>

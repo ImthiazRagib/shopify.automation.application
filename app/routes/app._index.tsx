@@ -5,7 +5,6 @@ import { DashboardContent } from "app/components/dashboard/DashboardContent";
 import type { HeadersFunction, LoaderFunctionArgs } from "react-router";
 import { useLoaderData, useRouteError } from "react-router";
 import { authenticate } from "../shopify.server";
-import { storeShopInfo } from "./api/shop-info";
 import { ProtectedRoute } from "app/components/auth";
 import { useCallback, useEffect, useState } from "react";
 import { getDashboard } from "app/services/dashboard.api";
@@ -13,7 +12,7 @@ import { transformDashboardData } from "app/utils/helper";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const auth = await authenticate.admin(request);
-  const { admin, session, sessionToken } = auth;
+  const { admin } = auth;
 
   // ✅ GraphQL: get shop details
   const response = await admin.graphql(`#graphql
@@ -33,34 +32,10 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
       }
     }
   `);
-
-  const orders = await admin.graphql(`#graphql
-  {
-    orders(first: 5) {
-      edges {
-        node {
-          id
-          name
-          createdAt
-        }
-      }
-    }
-  }
-`);
-
   const responseJson = await response.json();
-  const ordersJson = await orders.json();
-  console.log("responseJson", responseJson);
-
-  //* STORE SHOP INFO TO QUICKDROPX DB.
-  await storeShopInfo(responseJson.data.shop, { ...session, sessionToken });
 
   return {
-    scopes: session.scope,
     shop: responseJson.data.shop,
-    orders: ordersJson.data.orders,
-    auth,
-    admin: responseJson.data,
   };
 };
 
