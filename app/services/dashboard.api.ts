@@ -19,7 +19,7 @@ export const getDashboard = async (
 };
 
 export const storeVerification = async (
-  token: string,
+  token: any,
   body: any,
 ): Promise<any> => {
   try {

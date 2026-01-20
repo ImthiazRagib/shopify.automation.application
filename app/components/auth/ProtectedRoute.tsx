@@ -47,7 +47,7 @@ export function ProtectedRoute({ children, shop: any }: ProtectedRouteProps) {
     setIsChecking(false);
   };
 
-  const verifyStore = async (token: string) => {
+  const verifyStore = async (token?: any) => {
     try {
       const response = await storeVerification(token, shop);
       if (response.ok) {
@@ -80,6 +80,17 @@ export function ProtectedRoute({ children, shop: any }: ProtectedRouteProps) {
       checkToken();
     }
   }, [searchParams, setSearchParams]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      if (shop) {
+        console.log({ shop });
+        await verifyStore();
+      }
+    };
+
+    fetchData();
+  }, [shop]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleLoginClick = () => {
     // Get clean Shopify admin URL for redirect (not Cloudflare URL)
