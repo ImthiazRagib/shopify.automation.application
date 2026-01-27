@@ -66,9 +66,16 @@ export const dismissAllToasts = () => {
 /**
  * Handle API errors with appropriate toast messages
  */
-export const handleApiError = (error: unknown, defaultMessage = "An error occurred") => {
+export const handleApiError = (
+  error: unknown,
+  defaultMessage = "An error occurred",
+) => {
   if (error instanceof AxiosError) {
-    const message = error.response?.data?.message || error.message || defaultMessage;
+    const message =
+      error.response?.data?.message ||
+      error.response?.data?.error ||
+      error.message ||
+      defaultMessage;
 
     // Handle specific error codes
     switch (error.response?.status) {
@@ -114,7 +121,7 @@ export const handleApiError = (error: unknown, defaultMessage = "An error occurr
  */
 export const handleApiSuccess = (
   response: { message?: string; success?: boolean },
-  defaultMessage = "Operation successful"
+  defaultMessage = "Operation successful",
 ) => {
   const message = response.message || defaultMessage;
   showSuccess(message);
@@ -123,13 +130,13 @@ export const handleApiSuccess = (
 /**
  * Show a promise toast - automatically shows loading, success, and error states
  */
-export const showPromise = <T,>(
+export const showPromise = <T>(
   promise: Promise<T>,
   messages: {
     loading: string;
     success: string | ((data: T) => string);
     error: string | ((error: unknown) => string);
-  }
+  },
 ) => {
   return toast.promise(promise, messages);
 };
@@ -142,9 +149,15 @@ export const showCustom = (
   options?: {
     icon?: string;
     duration?: number;
-    position?: "top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right";
+    position?:
+      | "top-left"
+      | "top-center"
+      | "top-right"
+      | "bottom-left"
+      | "bottom-center"
+      | "bottom-right";
     style?: React.CSSProperties;
-  }
+  },
 ) => {
   toast(message, options);
 };

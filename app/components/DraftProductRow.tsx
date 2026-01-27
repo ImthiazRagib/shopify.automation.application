@@ -33,6 +33,7 @@ import {
   ProductDetailsFormValues,
 } from "app/validations/product/schema";
 import {
+  publishProductFunc,
   updateProductDetails,
   UpdateProductDetailsPayload,
 } from "app/services/products.api";
@@ -42,12 +43,14 @@ interface DraftProductRowProps {
   product: any; // API data structure
   selected: boolean;
   onSelect: (id: string) => void;
+  loadDraftProducts: () => Promise<void>;
 }
 
 export function DraftProductRow({
   product,
   selected,
   onSelect,
+  loadDraftProducts,
 }: DraftProductRowProps) {
   const [expanded, setExpanded] = useState(false);
   const [activeTab, setActiveTab] = useState("product");
@@ -135,41 +138,41 @@ export function DraftProductRow({
     title: product.originalTitle || product.title || "",
     category: product.category
       ? {
-          label: product.category.categoryName || product.category.name,
-          value: product.category._id,
-        }
+        label: product.category.categoryName || product.category.name,
+        value: product.category._id,
+      }
       : null,
     shippingMethod: product.businessPolicy?.shippingMethod
       ? {
-          label: product.businessPolicy.shippingMethod,
-          value: product.businessPolicy.shippingMethod,
-        }
+        label: product.businessPolicy.shippingMethod,
+        value: product.businessPolicy.shippingMethod,
+      }
       : null,
     tags: (product?.details?.tags || []).filter((tag: string) => tag),
     useDynamicPolicies: product.dynamicPolicies || false,
     paymentPolicy: product.businessPolicy?.paymentPolicy
       ? {
-          label: product.businessPolicy.paymentPolicy,
-          value: product.businessPolicy.paymentPolicy,
-        }
+        label: product.businessPolicy.paymentPolicy,
+        value: product.businessPolicy.paymentPolicy,
+      }
       : null,
     shippingPolicy: product.businessPolicy?.shippingPolicy
       ? {
-          label: product.businessPolicy.shippingPolicy,
-          value: product.businessPolicy.shippingPolicy,
-        }
+        label: product.businessPolicy.shippingPolicy,
+        value: product.businessPolicy.shippingPolicy,
+      }
       : null,
     returnPolicy: product.businessPolicy?.returnPolicy
       ? {
-          label: product.businessPolicy.returnPolicy,
-          value: product.businessPolicy.returnPolicy,
-        }
+        label: product.businessPolicy.returnPolicy,
+        value: product.businessPolicy.returnPolicy,
+      }
       : null,
     pricingStrategy: product.pricingSettingStrategyId
       ? {
-          label: "Default Pricing Strategy",
-          value: product.pricingSettingStrategyId,
-        }
+        label: "Default Pricing Strategy",
+        value: product.pricingSettingStrategyId,
+      }
       : null,
     countryLocation: { label: "World Wide", value: "World Wide" },
     defaultCity: product.regionCity || "",
@@ -274,6 +277,31 @@ export function DraftProductRow({
     }
   };
 
+  // const onRetry = () => {
+  //   const res = productActionsData.published.map((dt: any) => {
+  //     if (dt.storeProductId == product._id) {
+  //       return { ...dt, status: 'PENDING' };
+  //     }
+  //     return dt;
+  //   });
+  //   dispatch(changeActionProductStatus(res));
+  //   onPublish();
+  // };
+
+  const onPublish = async () => {
+    try {
+      await publishProductFunc({
+        productIds: [product._id],
+        storeId: product?.store?._id || "",
+        successCallback: async () => {
+          loadDraftProducts();
+        },
+      });
+    } catch (error) {
+      console.error('Error in onPublish:', error);
+    }
+  };
+
   return (
     <Box padding="400" borderBlockEndWidth="025" borderColor="border">
       <div className="flex gap-2 w-full justify-start align-middle items-center">
@@ -289,7 +317,7 @@ export function DraftProductRow({
         {/* Expand/Collapse Icon */}
         <Link
           onClick={handleToggle}
-          // style={{ cursor: "pointer", paddingTop: "4px" }}
+        // style={{ cursor: "pointer", paddingTop: "4px" }}
         >
           <Icon
             source={expanded ? ChevronDownIcon : ChevronRightIcon}
@@ -365,9 +393,11 @@ export function DraftProductRow({
               window.open(mappedProduct.sourceProductUrl, "_blank")
             }
           />
-          <Button icon={MenuHorizontalIcon} variant="plain" />
+          {/* <Button icon={MenuHorizontalIcon} variant="plain" /> */}
           {!expanded && (
-            <GlobalButton title="Import" onClick={() => console.log("as")} />
+            <GlobalButton title="Import"
+              onClick={onPublish}
+            />
           )}
         </InlineStack>
       </div>

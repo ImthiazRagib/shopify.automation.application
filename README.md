@@ -13,3 +13,7 @@ NODE_ENV=dev
 # ENDPOINT_URL=https://dev.shopify.test-api.codeinprogress.net/api
 
 ENDPOINT_URL=http://localhost:3000/api
+
+# RUN PROJECT
+
+npx shopify app dev --reset

@@ -1,3 +1,4 @@
+import { Error } from "@shopify/polaris";
 import {
   PRODUCTS,
   PRODUCTS_NOTES,
@@ -8,8 +9,13 @@ import {
   BUSINESS_POLICIES,
   UPDATE_PRODUCT_DETAILS,
   PRODUCT_OPTIMIZATION,
+  PUBLISHED_PRODUCT,
 } from "app/api/ApiEndpoints";
-import { ProductsQueryParams, ProductsResponse } from "app/types/products";
+import {
+  ProductsQueryParams,
+  ProductsResponse,
+  PublishProductPayload,
+} from "app/types/products";
 import apiClient from "app/utils/apiClient";
 import { handleApiSuccess, showSuccess } from "app/utils/toast";
 
@@ -338,6 +344,24 @@ export const optimizeProductTitle = async (
     return response.data;
   } catch (error) {
     console.error("Failed to optimize product title:", error);
+    throw error;
+  }
+};
+
+export const publishProductFunc = async ({
+  productIds,
+  storeId,
+  successCallback,
+}: PublishProductPayload) => {
+  try {
+    const response = await apiClient.post(`${PUBLISHED_PRODUCT}/${storeId}`, {
+      products: productIds,
+    });
+    successCallback?.();
+    showSuccess(response?.data?.message || "Products published successfully!");
+    return response.data;
+  } catch (error) {
+    console.error("Failed to publish products:", error);
     throw error;
   }
 };

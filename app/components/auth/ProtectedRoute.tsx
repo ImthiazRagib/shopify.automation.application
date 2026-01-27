@@ -84,7 +84,6 @@ export function ProtectedRoute({ children, shop: any }: ProtectedRouteProps) {
   useEffect(() => {
     const fetchData = async () => {
       if (shop) {
-        console.log({ shop });
         await verifyStore();
       }
     };

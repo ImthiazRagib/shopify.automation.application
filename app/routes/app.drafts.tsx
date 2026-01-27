@@ -114,52 +114,54 @@ export default function DraftsPage() {
           )}
 
           {/* Loading State */}
-          {isLoading && (
-            <Card>
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "center",
-                  alignItems: "center",
-                  padding: "48px",
-                }}
-              >
-                <BlockStack gap="200" inlineAlign="center">
-                  <Spinner size="large" />
-                  <Text as="p" variant="bodyMd" tone="subdued">
-                    Loading draft products...
-                  </Text>
-                </BlockStack>
-              </div>
-            </Card>
-          )}
 
           {/* Products List */}
+
           <Card padding="0">
-            {draftProducts.length > 0 ? (
-              draftProducts.map((product: any) => (
-                <DraftProductRow
-                  key={product._id}
-                  product={product}
-                  selected={selectedProducts.includes(product._id)}
-                  onSelect={handleSelectProduct}
-                />
-              ))
-            ) : (
-              <div className="flex flex-col items-center justify-center py-16 px-4">
-                <div className="mb-4 flex items-center justify-center w-16 h-16 rounded-full bg-gray-100">
-                  <Icon source={PackageIcon} tone="subdued" />
+            {isLoading ? (
+              <Card>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    padding: "48px",
+                  }}
+                >
+                  <BlockStack gap="200" inlineAlign="center">
+                    <Spinner size="large" />
+                    <Text as="p" variant="bodyMd" tone="subdued">
+                      Loading draft products...
+                    </Text>
+                  </BlockStack>
                 </div>
-                <BlockStack gap="200" inlineAlign="center">
-                  <Text as="h2" variant="headingMd" fontWeight="semibold">
-                    No draft products found
-                  </Text>
-                  <Text as="p" variant="bodySm" tone="subdued">
-                    There are no draft products available at the moment
-                  </Text>
-                </BlockStack>
-              </div>
-            )}
+              </Card>
+            ) :
+              draftProducts.length > 0 ? (
+                draftProducts.map((product: any) => (
+                  <DraftProductRow
+                    key={product._id}
+                    product={product}
+                    selected={selectedProducts.includes(product._id)}
+                    onSelect={handleSelectProduct}
+                    loadDraftProducts={loadDraftProducts}
+                  />
+                ))
+              ) : (
+                <div className="flex flex-col items-center justify-center py-16 px-4">
+                  <div className="mb-4 flex items-center justify-center w-16 h-16 rounded-full bg-gray-100">
+                    <Icon source={PackageIcon} tone="subdued" />
+                  </div>
+                  <BlockStack gap="200" inlineAlign="center">
+                    <Text as="h2" variant="headingMd" fontWeight="semibold">
+                      No draft products found
+                    </Text>
+                    <Text as="p" variant="bodySm" tone="subdued">
+                      There are no draft products available at the moment
+                    </Text>
+                  </BlockStack>
+                </div>
+              )}
           </Card>
 
           {/* Pagination */}

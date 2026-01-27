@@ -1,0 +1,19 @@
+# Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
+
+client_id = "594df0b35647a7838e9f1eacc532941a"
+name = "softbuilders-shop-qdx"
+application_url = "https://example.com"
+embedded = true
+
+[webhooks]
+api_version = "2026-04"
+
+[access_scopes]
+# Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
+scopes = "read_customers,read_files,read_fulfillments,read_inventory,read_locations,read_orders,read_products,read_themes,write_files,write_fulfillments,write_inventory,write_locations,write_orders,write_products,write_themes"
+
+[auth]
+redirect_urls = [ "https://example.com/api/auth" ]
+
+[build]
+automatically_update_urls_on_dev = true

@@ -57,3 +57,12 @@ export interface ProductsQueryParams {
   search?: string;
   status?: string;
 }
+
+export type PublishProductPayload = {
+  productIds: Array<string>;
+  storeId: string;
+} & Callbacks;
+export type Callbacks = Partial<{
+  successCallback: () => void;
+  errorCallback: () => void;
+}>;
