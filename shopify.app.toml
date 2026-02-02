@@ -2,7 +2,7 @@
 
 client_id = "5361c396049b23c4e42c3a447f696005"
 name = "quickdropx"
-application_url = "https://example.com"
+application_url = "https://dev.platform.quickdropx.com"
 embedded = true
 
 [build]
@@ -12,16 +12,16 @@ automatically_update_urls_on_dev = true
 api_version = "2025-10"
 
   [[webhooks.subscriptions]]
-  topics = [ "app/scopes_update" ]
-  uri = "/webhooks/app/scopes_update"
+  topics = [ "app/uninstalled" ]
+  uri = "https://example.com/webhooks/app/uninstalled"
 
   [[webhooks.subscriptions]]
-  topics = [ "app/uninstalled" ]
-  uri = "/webhooks/app/uninstalled"
+  topics = [ "app/scopes_update" ]
+  uri = "https://example.com/webhooks/app/scopes_update"
 
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
-scopes = "read_customers,read_orders,write_orders,read_products,write_products,read_themes,write_themes"
+scopes = "read_customers,read_files,write_files,read_orders,write_orders,read_products,write_products,read_themes,write_themes"
 optional_scopes = [ ]
 use_legacy_install_flow = false
 
