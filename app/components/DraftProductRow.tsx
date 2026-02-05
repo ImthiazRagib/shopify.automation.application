@@ -55,11 +55,12 @@ export function DraftProductRow({
   const [expanded, setExpanded] = useState(false);
   const [activeTab, setActiveTab] = useState("product");
   const [isSaving, setIsSaving] = useState(false);
+  const [isPublishing, setIsPublishing] = useState(false);
 
   // Map API data to DraftProduct format for tabs
   const mappedProduct: DraftProduct = {
     id: product._id || product.id || "",
-    title: product.originalTitle || product.title || "",
+    title: product.title || product.originalTitle || "",
     originalTitle: product.originalTitle || product.title || "",
     image: product.mainImage?.url || product.image || "",
     destination:
@@ -289,6 +290,8 @@ export function DraftProductRow({
   // };
 
   const onPublish = async () => {
+    // set loading state
+    setIsPublishing(true);
     try {
       await publishProductFunc({
         productIds: [product._id],
@@ -299,6 +302,8 @@ export function DraftProductRow({
       });
     } catch (error) {
       console.error('Error in onPublish:', error);
+    } finally {
+      setIsPublishing(false);
     }
   };
 
@@ -397,6 +402,8 @@ export function DraftProductRow({
           {!expanded && (
             <GlobalButton title="Import"
               onClick={onPublish}
+              isLoading={isPublishing}
+              showLoader
             />
           )}
         </InlineStack>
