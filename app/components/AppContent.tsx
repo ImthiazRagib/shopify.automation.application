@@ -14,11 +14,11 @@ const AppContent = ({ storeShop }: any) => {
 
             const activeStore = data?.find((item: any) => {
                 if (item.platformType === "SHOPIFY") {
-                    item.platformData.shopId === storeShop?.shopId
+                    return item.platformData.shopId === storeShop?.shopId;
                 }
-            })
-            setStoreId(activeStore);
-            console.log(activeStore);
+                return false;
+            });
+            setStoreId(activeStore?._id);
         }
         fetchStores()
     }, [])

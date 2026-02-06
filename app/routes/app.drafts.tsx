@@ -22,8 +22,10 @@ import type { HeadersFunction } from "react-router";
 import { useRouteError } from "react-router";
 import { getDraftProducts } from "app/services/products.api";
 import type { ProductsResponse } from "app/types/products";
+import { useStore } from "app/context/StoreContext";
 
 export default function DraftsPage() {
+  const { storeId } = useStore();
   const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState("10");
@@ -46,6 +48,7 @@ export default function DraftsPage() {
       const response = await getDraftProducts({
         page: currentPage,
         limit: parseInt(itemsPerPage),
+        storeId: storeId!,
       });
       setProductsData(response);
     } catch (err: unknown) {
@@ -59,7 +62,7 @@ export default function DraftsPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [currentPage, itemsPerPage]);
+  }, [currentPage, itemsPerPage, storeId]);
 
   // Load products when page or limit changes
   useEffect(() => {

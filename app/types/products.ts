@@ -56,6 +56,7 @@ export interface ProductsQueryParams {
   expired?: boolean;
   search?: string;
   status?: string;
+  storeId: string;
 }
 
 export type PublishProductPayload = {
