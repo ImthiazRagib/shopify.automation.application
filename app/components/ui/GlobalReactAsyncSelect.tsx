@@ -119,7 +119,6 @@ function GlobalReactAsyncSelect({
       zIndex: 10000,
     }),
   };
-  console.log(defaultOptions);
 
   return (
     <>

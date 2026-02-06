@@ -10,8 +10,6 @@ const AppContent = ({ storeShop }: any) => {
     useEffect(() => {
         const fetchStores = async () => {
             const { data } = await getStores()
-            console.log(data, storeShop);
-
             const activeStore = data?.find((item: any) => {
                 if (item.platformType === "SHOPIFY") {
                     return item.platformData.shopId === storeShop?.shopId;

@@ -1,7 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export const products = async (shop: any, session: Record<string, any>) => {
-  console.log("🚀 ~ storeShopInfo ~ shop:", shop);
-  console.log("🚀 ~ storeShopInfo ~ session:", session);
   try {
     // Call localhost POST API
     const response = await fetch(

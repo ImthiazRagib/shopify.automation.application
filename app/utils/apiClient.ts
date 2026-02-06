@@ -25,10 +25,6 @@ apiClient.interceptors.request.use(
       config.headers.Authorization = `Bearer ${token}`;
     }
 
-    if (process.env.NODE_ENV === "dev") {
-      console.log("➡️ API Request:", config.method?.toUpperCase(), config.url);
-    }
-
     return config;
   },
   (error) => {
@@ -40,10 +36,6 @@ apiClient.interceptors.request.use(
 // ✅ Response interceptor - Handle responses and errors
 apiClient.interceptors.response.use(
   (response) => {
-    if (process.env.NODE_ENV === "dev") {
-      console.log("✅ API Response:", response.status, response.config.url);
-    }
-
     return response; // Return full response (not just data)
   },
   (error: AxiosError) => {

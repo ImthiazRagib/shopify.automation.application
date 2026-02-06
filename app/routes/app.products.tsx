@@ -140,7 +140,6 @@ export default function Products() {
 
   // Handle delete action
   const handleDelete = useCallback((productId: string) => {
-    console.log("Delete product:", productId);
     // TODO: Implement delete functionality
     // Close the menu
     setActionMenuPopovers((prev) => ({

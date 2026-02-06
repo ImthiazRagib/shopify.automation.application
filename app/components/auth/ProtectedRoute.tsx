@@ -100,7 +100,6 @@ export function ProtectedRoute({ children, shop: any }: ProtectedRouteProps) {
     );
 
     const loginUrl = `${PLATFORM_URL}/login?shopify_redirect=${encodeURIComponent(shopifyRedirectUrl)}`;
-    console.log({loginUrl});
 
     // Open in new tab
     window.open(loginUrl, "_blank");

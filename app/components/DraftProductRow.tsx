@@ -270,7 +270,6 @@ export function DraftProductRow({
         setExpanded(false);
       }
     } catch (error) {
-      console.error("Failed to save product:", error);
       // showToast("Failed to save changes. Please try again.", true);
     } finally {
       setIsSaving(false);

@@ -146,8 +146,6 @@ const getShopifyRedirectUrl = (domain, path) => {
   const appHandle = "quickdropx-frontend";
   return `https://admin.shopify.com/store/${shopName}/apps/${appHandle}/${path}`;
 };
-
-console.log(getShopifyRedirectUrl(shop.myshopifyDomain, "app"));
 // Expected: "https://admin.shopify.com/store/quickdropx-2/apps/quickdropx-frontend/app"
 ```
 

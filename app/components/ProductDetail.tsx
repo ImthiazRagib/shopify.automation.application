@@ -149,7 +149,6 @@ export function ProductDetail({ product, onBack }: ProductDetailProps) {
 
       // Validate title length
       if (values.title.length >= 80) {
-        console.error("Title must be less than 80 characters");
         setIsSubmitting(false);
         setSubmitting(false);
         return;
@@ -179,8 +178,6 @@ export function ProductDetail({ product, onBack }: ProductDetailProps) {
       const selectedTags = (values.tags || []).filter((tag): tag is string =>
         Boolean(tag),
       );
-
-      console.log("🏷️ Selected tags before payload:", selectedTags);
 
       const payload = {
         monitoring,
