@@ -1,4 +1,3 @@
-import { Error } from "@shopify/polaris";
 import {
   PRODUCTS,
   PRODUCTS_NOTES,
