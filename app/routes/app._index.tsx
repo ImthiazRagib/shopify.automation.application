@@ -130,10 +130,10 @@ export default function Index() {
           analyticsData={
             dashboardData
               ? {
-                  totalRevenue: dashboardData.totalSales,
-                  totalProfit: dashboardData.totalProfit,
-                  totalOrders: dashboardData.totalOrders,
-                }
+                totalRevenue: dashboardData.totalSales,
+                totalProfit: dashboardData.totalProfit,
+                totalOrders: dashboardData.totalOrders,
+              }
               : undefined
           }
         />

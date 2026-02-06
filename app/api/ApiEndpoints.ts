@@ -19,3 +19,4 @@ export const CATEGORIES = "/utils/categories";
 
 // verify store
 export const VERIFY_STORE = `/shopify/shopify-store/detail`;
+export const GET_STORES = "/store";

@@ -1,13 +1,14 @@
 import type { HeadersFunction, LoaderFunctionArgs } from "react-router";
-import { Outlet, useLoaderData, useRouteError } from "react-router";
+import { useLoaderData, useRouteError } from "react-router";
 import { boundary } from "@shopify/shopify-app-react-router/server";
 import { AppProvider as ShopifyAppProvider } from "@shopify/shopify-app-react-router/react";
 import { AppProvider as PolarisProvider } from "@shopify/polaris";
 import enTranslations from "@shopify/polaris/locales/en.json";
 import { authenticate } from "../shopify.server";
-import { Toaster } from "react-hot-toast";
 import "@shopify/polaris/build/esm/styles.css";
 import "../index.css";
+import { StoreProvider } from "app/context/StoreContext";
+import AppContent from "app/components/AppContent";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const auth = await authenticate.admin(request);
@@ -61,41 +62,9 @@ export default function App() {
   return (
     <ShopifyAppProvider apiKey={apiKey} embedded>
       <PolarisProvider i18n={enTranslations}>
-        <Toaster
-          position="top-center"
-          reverseOrder={false}
-          toastOptions={{
-            duration: 4000,
-            style: {
-              background: "#363636",
-              color: "#fff",
-              fontSize: "14px",
-              borderRadius: "8px",
-              padding: "12px 16px",
-            },
-            success: {
-              duration: 3000,
-              iconTheme: {
-                primary: "#10b981",
-                secondary: "#fff",
-              },
-            },
-            error: {
-              duration: 4000,
-              iconTheme: {
-                primary: "#ef4444",
-                secondary: "#fff",
-              },
-            },
-          }}
-        />
-        <s-app-nav>
-          <s-link href="/app">Dashboard</s-link>
-          <s-link href="/app/marketplace">Marketplace</s-link>
-          <s-link href="/app/products">Products</s-link>
-          <s-link href="/app/drafts">Drafts</s-link>
-        </s-app-nav>
-        <Outlet context={{ shop: storeShop }} />
+        <StoreProvider>
+          <AppContent storeShop={storeShop} />
+        </StoreProvider>
       </PolarisProvider>
     </ShopifyAppProvider>
   );
