@@ -12,20 +12,20 @@ automatically_update_urls_on_dev = true
 api_version = "2025-10"
 
   [[webhooks.subscriptions]]
-  topics = [ "app/uninstalled" ]
-  uri = "https://api.ecommerce-gateway.quickdropx.com/webhooks/app/uninstalled"
+  uri = "https://api.ecommerce-gateway.quickdropx.com/webhooks/shopify"
+  compliance_topics = [ "customers/data_request", "customers/redact", "shop/redact" ]
 
   [[webhooks.subscriptions]]
   topics = [ "app/scopes_update" ]
   uri = "https://api.ecommerce-gateway.quickdropx.com/webhooks/app/scopes_update"
 
   [[webhooks.subscriptions]]
-  compliance_topics = ["customers/data_request", "customers/redact", "shop/redact"]
-  uri = "https://api.ecommerce-gateway.quickdropx.com/webhooks/shopify"
+  topics = [ "app/uninstalled" ]
+  uri = "https://api.ecommerce-gateway.quickdropx.com/webhooks/app/uninstalled"
 
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
-scopes = "read_customers,read_files,write_files,read_orders,write_orders,read_products,write_products,read_themes,write_themes"
+scopes = "read_customers,read_files,read_orders,read_products,read_themes,write_files,write_orders,write_products,write_themes"
 optional_scopes = [ ]
 use_legacy_install_flow = false
 
