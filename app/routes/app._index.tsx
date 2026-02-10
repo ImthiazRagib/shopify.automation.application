@@ -42,6 +42,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 
 export default function Index() {
   const { shop, accessToken } = useLoaderData<typeof loader>();
+  console.log("🚀 ~ Index ~ accessToken:", accessToken)
   const [dashboardData, setDashboardData] = useState<any>(null);
   const [transformedData, setTransformedData] = useState<any>(null);
   const [dateRange, setDateRange] = useState<{
