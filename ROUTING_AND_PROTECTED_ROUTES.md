@@ -335,7 +335,7 @@ export function getShopifyRedirectUrl(
   appPath: string = "app",
 ): string {
   const shopName = shopDomain.replace(".myshopify.com", "");
-  const appHandle = SHOPIFY_APP || "quickdropx-frontend";
+  const appHandle = SHOPIFY_APP || "quickdropx";
   return `https://admin.shopify.com/store/${shopName}/apps/${appHandle}/${appPath}`;
 }
 ```

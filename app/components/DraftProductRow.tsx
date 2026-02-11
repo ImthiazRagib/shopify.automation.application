@@ -248,7 +248,8 @@ export function DraftProductRow({
           selected: img.selected || false,
         })),
         isPublish: isImport,
-        updateType: isImport ? "PUBLISH" : "DRAFT",
+        // updateType: isImport ? "PUBLISH" : "DRAFT",
+        updateType: "PLATFORM_ONLY",
         regionCity: values.defaultCity || "",
         variants: {
           included: (values.variants || [])
