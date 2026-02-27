@@ -2,7 +2,7 @@
 
 client_id = "5361c396049b23c4e42c3a447f696005"
 name = "quickdropx"
-application_url = "https://platform.quickdropx.com"
+application_url = "https://dev.platform.quickdropx.com"
 embedded = true
 
 [build]
@@ -12,16 +12,16 @@ automatically_update_urls_on_dev = true
 api_version = "2025-10"
 
   [[webhooks.subscriptions]]
-  uri = "https://api.ecommerce-gateway.quickdropx.com/webhooks/shopify"
+  uri = "https://dev.api.ecommerce-gateway.quickdropx.com/webhooks/shopify"
   compliance_topics = [ "customers/data_request", "customers/redact", "shop/redact" ]
 
   [[webhooks.subscriptions]]
   topics = [ "app/scopes_update" ]
-  uri = "https://api.ecommerce-gateway.quickdropx.com/webhooks/app/scopes_update"
+  uri = "https://dev.api.ecommerce-gateway.quickdropx.com/webhooks/app/scopes_update"
 
   [[webhooks.subscriptions]]
   topics = [ "app/uninstalled" ]
-  uri = "https://api.ecommerce-gateway.quickdropx.com/webhooks/app/uninstalled"
+  uri = "https://dev.api.ecommerce-gateway.quickdropx.com/webhooks/app/uninstalled"
 
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
@@ -31,5 +31,5 @@ use_legacy_install_flow = false
 
 [auth]
 redirect_urls = [
-  "https://api.ecommerce-gateway.quickdropx.com/shopify/auth/callback"
+  "https://dev.api.ecommerce-gateway.quickdropx.com/shopify/auth/callback"
 ]
