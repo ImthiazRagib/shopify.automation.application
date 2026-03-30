@@ -2,7 +2,7 @@
 
 client_id = "5361c396049b23c4e42c3a447f696005"
 name = "quickdropx"
-application_url = "https://platform.quickdropx.com"
+application_url = "https://shopify.quickdropx.com"
 embedded = true
 
 [build]
