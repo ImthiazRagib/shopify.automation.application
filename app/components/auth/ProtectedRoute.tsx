@@ -34,13 +34,13 @@ export function ProtectedRoute({ children, shop: any }: ProtectedRouteProps) {
   const [hasToken, setHasToken] = useState<boolean>(false);
   const [isChecking, setIsChecking] = useState<boolean>(true);
   const [isVerified, setIsVerified] = useState<boolean>(false);
-
+  
   if (!shop) {
     throw new Error(
       "ProtectedRoute requires shop data. Make sure parent route passes shop via outlet context.",
     );
   }
-
+  
   const checkToken = () => {
     const token = getAccessTokenFromCookie();
     setHasToken(!!token);
@@ -120,15 +120,11 @@ export function ProtectedRoute({ children, shop: any }: ProtectedRouteProps) {
   }
 
   // Show login modal if no token or not verified
-  // if (!hasToken || !isVerified) {
+  console.log("hasToken", hasToken);
   if (!hasToken) {
     return (
       <>
         <LoginModal isOpen={true} onLoginClick={handleLoginClick} />
-        {/* Render children but with a blur/disabled overlay */}
-        {/* <div style={{ filter: "blur(4px)", pointerEvents: "none" }}>
-          {children}
-        </div> */}
       </>
     );
   }
