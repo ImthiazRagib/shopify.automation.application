@@ -120,7 +120,6 @@ export function ProtectedRoute({ children, shop: any }: ProtectedRouteProps) {
   }
 
   // Show login modal if no token or not verified
-  console.log("hasToken", hasToken);
   if (!hasToken) {
     return (
       <>
