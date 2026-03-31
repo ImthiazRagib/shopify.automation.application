@@ -2,8 +2,8 @@
 import { ReactNode, useState, useEffect } from "react";
 import { Page, Spinner } from "@shopify/polaris";
 import {
-  getAccessTokenFromCookie,
-  setAccessTokenCookie,
+  getStoreAccessToken,
+  setStoreAccessToken,
 } from "app/utils/storage";
 import { LoginModal } from "./LoginModal";
 import { PLATFORM_URL } from "app/utils/constants";
@@ -42,7 +42,7 @@ export function ProtectedRoute({ children, shop: any }: ProtectedRouteProps) {
   }
   
   const checkToken = () => {
-    const token = getAccessTokenFromCookie();
+    const token = getStoreAccessToken(shop.myshopifyDomain);
     setHasToken(!!token);
     setIsChecking(false);
   };
@@ -68,7 +68,7 @@ export function ProtectedRoute({ children, shop: any }: ProtectedRouteProps) {
     if (accessTokenFromQuery) {
       verifyStore(accessTokenFromQuery);
       // Store token in cookies
-      setAccessTokenCookie(accessTokenFromQuery);
+      setStoreAccessToken(shop.myshopifyDomain, accessTokenFromQuery);
       setHasToken(true);
       setIsChecking(false);
 

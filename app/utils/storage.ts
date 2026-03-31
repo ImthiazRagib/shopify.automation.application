@@ -61,6 +61,30 @@ export const removeAccessTokenCookie = () => {
   cookie.remove("access_token", { path: "/" });
 };
 
+// Store-scoped token helpers — keyed by myshopifyDomain so each store has its own cookie
+const storeTokenKey = (domain: string) =>
+  `access_token_${domain.replace(/\./g, "_")}`;
+
+export const setStoreAccessToken = (domain: string, accessToken: string) => {
+  cookie.set(storeTokenKey(domain), accessToken, {
+    path: "/",
+    expires: new Date(
+      new Date().getTime() + COOKIE_EXPIRATION_DAYS * 24 * 60 * 60 * 1000,
+    ),
+    secure: true,
+    sameSite: "none",
+    httpOnly: false,
+  });
+};
+
+export const getStoreAccessToken = (domain: string): string | undefined => {
+  return cookie.get(storeTokenKey(domain));
+};
+
+export const removeStoreAccessToken = (domain: string) => {
+  cookie.remove(storeTokenKey(domain), { path: "/" });
+};
+
 export const removeLoginTokenCookie = () => {
   cookie.remove("loginToken", { path: "/" });
 };
