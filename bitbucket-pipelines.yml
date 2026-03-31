@@ -1,0 +1,164 @@
+image: atlassian/default-image:3
+
+pipelines:
+  branches:
+    dev:
+      - step:
+          name: Build & Deploy (Dev)
+          deployment: dev
+          runs-on:
+            - self.hosted
+            - linux.shell
+          script:
+            # 1. Create .env from Bitbucket Deployment env vars
+            - echo "Creating .env from deployment env vars..."
+            - printenv | grep -E '^VITE_|^PORT=|^NODE_ENV=|^SHOPIFY_|^SCOPES=' > .env
+            - cat .env
+            - export DOCKER_HOST=unix:///var/run/docker.sock
+            - sudo chown root:docker /var/run/docker.sock
+            - sudo usermod -aG docker $USER || true
+            # 2. Docker login
+            - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+
+            # 3. Build dynamic image (repo:branch)
+            - export IMAGE="softbuilders/${BITBUCKET_REPO_SLUG}:${BITBUCKET_BRANCH}-latest"
+            - |
+              echo "Building Docker image: $IMAGE with .env build args"
+              BUILD_ARGS=()
+              while IFS= read -r line; do
+                [[ -z "$line" || "$line" == \#* ]] && continue
+                BUILD_ARGS+=(--build-arg "$line")
+              done < .env
+              docker build --no-cache "${BUILD_ARGS[@]}" -t "$IMAGE" .
+            # 4. Push image
+            - docker push $IMAGE
+
+            # 5. Deploy via SSH (all inside one command string)
+            - >
+              echo "$SSH_KEY" | base64 -d > id_rsa &&
+              chmod 600 id_rsa &&
+              ssh -o StrictHostKeyChecking=no -i id_rsa $SSH_USER@$SERVER_IP "
+                docker pull $IMAGE &&
+                docker rm -f ${BITBUCKET_REPO_SLUG}-${BITBUCKET_BRANCH} || true &&
+                docker run -d --name ${BITBUCKET_REPO_SLUG}-${BITBUCKET_BRANCH} -p ${PORT}:${PORT} $IMAGE
+              "
+    qa:
+      - step:
+          name: Build & Deploy (QA)
+          deployment: qa
+          runs-on:
+            - self.hosted
+            - linux.shell
+          script:
+            # 1. Create .env from Bitbucket Deployment env vars
+            - echo "Creating .env from deployment env vars..."
+            - printenv | grep -E '^VITE_|^PORT=|^NODE_ENV=|^SHOPIFY_|^SCOPES=' > .env
+            - cat .env
+            - export DOCKER_HOST=unix:///var/run/docker.sock
+            - sudo chown root:docker /var/run/docker.sock
+            - sudo usermod -aG docker $USER || true
+            # 2. Docker login
+            - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+
+            # 3. Build dynamic image (repo:branch)
+            - export IMAGE="softbuilders/${BITBUCKET_REPO_SLUG}:${BITBUCKET_BRANCH}-latest"
+            - |
+              echo "Building Docker image: $IMAGE"
+              BUILD_ARGS=()
+              while IFS= read -r line; do
+                [[ -z "$line" || "$line" == \#* ]] && continue
+                BUILD_ARGS+=(--build-arg "$line")
+              done < .env
+              docker build --no-cache "${BUILD_ARGS[@]}" -t "$IMAGE" .
+            # 4. Push image
+            - docker push $IMAGE
+
+            # 5. Deploy via SSH (all inside one command string)
+            - >
+              echo "$SSH_KEY" | base64 -d > id_rsa &&
+              chmod 600 id_rsa &&
+              ssh -o StrictHostKeyChecking=no -i id_rsa $SSH_USER@$SERVER_IP "
+                docker pull $IMAGE &&
+                docker rm -f ${BITBUCKET_REPO_SLUG}-${BITBUCKET_BRANCH} || true &&
+                docker run -d --name ${BITBUCKET_REPO_SLUG}-${BITBUCKET_BRANCH} -p ${PORT}:${PORT} $IMAGE
+              "
+    staging:
+      - step:
+          name: Build & Deploy (Staging)
+          deployment: staging
+          runs-on:
+            - self.hosted
+            - linux.shell
+          script:
+            # 1. Create .env from Bitbucket Deployment env vars
+            - echo "Creating .env from deployment env vars..."
+            - printenv | grep -E '^VITE_|^PORT=|^NODE_ENV=|^SHOPIFY_|^SCOPES=' > .env
+            - cat .env
+            - export DOCKER_HOST=unix:///var/run/docker.sock
+            - sudo chown root:docker /var/run/docker.sock
+            - sudo usermod -aG docker $USER || true
+            # 2. Docker login
+            - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+
+            # 3. Build dynamic image (repo:branch)
+            - export IMAGE="softbuilders/${BITBUCKET_REPO_SLUG}:${BITBUCKET_BRANCH}-latest"
+            - |
+              echo "Building Docker image: $IMAGE"
+              BUILD_ARGS=()
+              while IFS= read -r line; do
+                [[ -z "$line" || "$line" == \#* ]] && continue
+                BUILD_ARGS+=(--build-arg "$line")
+              done < .env
+              docker build --no-cache "${BUILD_ARGS[@]}" -t "$IMAGE" .
+            # 4. Push image
+            - docker push $IMAGE
+
+            # 5. Deploy via SSH (all inside one command string)
+            - >
+              echo "$SSH_KEY" | base64 -d > id_rsa &&
+              chmod 600 id_rsa &&
+              ssh -o StrictHostKeyChecking=no -i id_rsa $SSH_USER@$SERVER_IP "
+                docker pull $IMAGE &&
+                docker rm -f ${BITBUCKET_REPO_SLUG}-${BITBUCKET_BRANCH} || true &&
+                docker run -d --name ${BITBUCKET_REPO_SLUG}-${BITBUCKET_BRANCH} -p ${PORT}:${PORT} $IMAGE
+              "
+    prod:
+      - step:
+          name: Build & Deploy (Production)
+          deployment: prod
+          runs-on:
+            - self.hosted
+            - linux.shell
+          script:
+            # 1. Create .env from Bitbucket Deployment env vars
+            - echo "Creating .env from deployment env vars..."
+            - printenv | grep -E '^VITE_|^PORT=|^NODE_ENV=|^SHOPIFY_|^SCOPES=' > .env
+            - cat .env
+            - export DOCKER_HOST=unix:///var/run/docker.sock
+            - sudo chown root:docker /var/run/docker.sock
+            - sudo usermod -aG docker $USER || true
+            # 2. Docker login
+            - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+
+            # 3. Build dynamic image (repo:branch)
+            - export IMAGE="softbuilders/${BITBUCKET_REPO_SLUG}:${BITBUCKET_BRANCH}-latest"
+            - |
+              echo "Building Docker image: $IMAGE with .env build args"
+              BUILD_ARGS=()
+              while IFS= read -r line; do
+                [[ -z "$line" || "$line" == \#* ]] && continue
+                BUILD_ARGS+=(--build-arg "$line")
+              done < .env
+              docker build --no-cache "${BUILD_ARGS[@]}" -t "$IMAGE" .
+            # 4. Push image
+            - docker push $IMAGE
+
+            # 5. Deploy via SSH (all inside one command string)
+            - >
+              echo "$SSH_KEY" | base64 -d > id_rsa &&
+              chmod 600 id_rsa &&
+              ssh -o StrictHostKeyChecking=no -i id_rsa $SSH_USER@$SERVER_IP "
+                docker pull $IMAGE &&
+                docker rm -f ${BITBUCKET_REPO_SLUG}-${BITBUCKET_BRANCH} || true &&
+                docker run -d --name ${BITBUCKET_REPO_SLUG}-${BITBUCKET_BRANCH} -p ${PORT}:${PORT} $IMAGE
+              "

@@ -1,3 +1,51 @@
-.cache
-build
+# Dependencies
 node_modules
+
+# Build output (rebuilt inside Docker)
+build
+.cache
+.vite
+
+# React Router generated types
+.react-router
+
+# Local env files (vars are passed as --build-arg by CI)
+.env
+.env.*
+!.env.example
+
+# Prisma local database
+prisma/*.sqlite
+prisma/*.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.editorconfig
+
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Bitbucket / CI config (not needed at runtime)
+bitbucket-pipelines.yml
+bitbucket_
+
+# Docs & scripts
+README.md
+CLAUDE.md
+CHANGELOG.md
+*.md
+upload_env_to_bitbucket.sh
+
+# IDE
+.cursor
+.vscode
+
+# Test / coverage
+coverage
