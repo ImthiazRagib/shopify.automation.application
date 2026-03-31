@@ -2,7 +2,8 @@
 import { ReactNode, useState, useEffect } from "react";
 import { Page, Spinner } from "@shopify/polaris";
 import {
-  getAccessTokenFromCookie,
+  getStoreAccessToken,
+  setStoreAccessToken,
   setAccessTokenCookie,
 } from "app/utils/storage";
 import { LoginModal } from "./LoginModal";
@@ -42,7 +43,11 @@ export function ProtectedRoute({ children, shop: any }: ProtectedRouteProps) {
   }
   
   const checkToken = () => {
-    const token = getAccessTokenFromCookie();
+    const token = getStoreAccessToken(shop.myshopifyDomain);
+    if (token) {
+      // Keep generic cookie in sync so apiClient's Authorization header stays current
+      setAccessTokenCookie(token);
+    }
     setHasToken(!!token);
     setIsChecking(false);
   };
@@ -68,7 +73,8 @@ export function ProtectedRoute({ children, shop: any }: ProtectedRouteProps) {
     if (accessTokenFromQuery) {
       verifyStore(accessTokenFromQuery);
       // Store token in cookies
-      setAccessTokenCookie(accessTokenFromQuery);
+      setStoreAccessToken(shop.myshopifyDomain, accessTokenFromQuery);
+      setAccessTokenCookie(accessTokenFromQuery); // keep generic cookie in sync for apiClient
       setHasToken(true);
       setIsChecking(false);
 
