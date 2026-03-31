@@ -52,7 +52,7 @@ const AppContent = ({ storeShop }: any) => {
             />
             <s-app-nav>
                 <s-link href="/app">Dashboard</s-link>
-                <s-link href="/app/marketplace">Marketplace</s-link>
+                {/* <s-link href="/app/marketplace">Marketplace</s-link> */}
                 <s-link href="/app/products">Products</s-link>
                 <s-link href="/app/drafts">Drafts</s-link>
             </s-app-nav>
